@@ -1,0 +1,44 @@
+# Example: copy to .github/workflows/api-contract.yml in YOUR repository.
+# Compares openapi.yaml on the pull request's base branch with the version in the PR.
+name: API contract
+
+on:
+  pull_request:
+    paths:
+      - openapi.yaml
+
+permissions:
+  contents: read
+  pull-requests: write   # only needed for the PR comment
+
+jobs:
+  specguard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # we need the base branch too
+
+      - name: Get the spec from the base branch
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if git cat-file -e "origin/$BASE_REF:openapi.yaml" 2>/dev/null; then
+            git show "origin/$BASE_REF:openapi.yaml" > "$RUNNER_TEMP/openapi-base.yaml"
+          else
+            # the spec is new in this PR: compare against itself so nothing is reported
+            cp openapi.yaml "$RUNNER_TEMP/openapi-base.yaml"
+          fi
+
+      - name: Check for breaking changes
+        id: specguard
+        uses: Harigovindbn/specguard@main   # pin a tag or commit SHA for production use
+        with:
+          old-spec: ${{ runner.temp }}/openapi-base.yaml
+          new-spec: openapi.yaml
+          fail-on-breaking: "true"   # set "false" to report without failing
+          comment: "true"            # post/update one PR comment
+
+      - name: Use the outputs
+        if: always()
+        run: echo "breaking=${{ steps.specguard.outputs.breaking }} should-fail=${{ steps.specguard.outputs.should-fail }}"
