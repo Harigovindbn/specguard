@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpecGuard: OpenAPI breaking-change checker</title>
+  <meta name="description" content="Paste two versions of an OpenAPI 3.x spec and see every change classified as breaking, possibly breaking or safe. Runs the real SpecGuard Python engine in your browser.">
+  <link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="name">SpecGuard</span>
+      </div>
+      <nav class="links">
+        <a href="https://github.com/Harigovindbn/specguard">GitHub</a>
+        <a href="https://github.com/Harigovindbn/specguard#how-accurate-is-it">Accuracy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Will this API change break your clients?</h1>
+      <p>Paste two versions of an OpenAPI 3.x spec (JSON or YAML). Every change is classified as
+        <span class="pill pill-breaking">breaking</span>, <span class="pill pill-possibly">possibly breaking</span> or
+        <span class="pill pill-safe">safe</span>, and the build fails on breaking changes unless <code>info.version</code> had a major bump.
+        This page runs the same Python engine as the CLI and GitHub Action, in your browser. Nothing is uploaded.</p>
+    </section>
+
+    <div class="grid">
+      <section class="panel inputs" aria-label="Specs to compare">
+        <div class="controls">
+          <label class="field">
+            <span>Example</span>
+            <select id="sample">
+              <option value="breaking">Breaking changes, minor version bump</option>
+              <option value="major">Same changes, major version bump</option>
+              <option value="safe">Only safe changes</option>
+              <option value="custom">Your own specs</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Fail on</span>
+            <select id="failon">
+              <option value="breaking">breaking</option>
+              <option value="possibly-breaking">possibly breaking</option>
+              <option value="never">never</option>
+            </select>
+          </label>
+          <button id="run" class="btn" type="button" disabled>Compare</button>
+        </div>
+        <div class="editor">
+          <div class="editor-head">
+            <label for="old">Old spec <span class="hint">(base branch)</span></label>
+            <label class="file">Open file<input type="file" id="oldfile" accept=".yaml,.yml,.json"></label>
+          </div>
+          <textarea id="old" spellcheck="false" autocomplete="off" wrap="off"></textarea>
+        </div>
+        <div class="editor">
+          <div class="editor-head">
+            <label for="new">New spec <span class="hint">(pull request)</span></label>
+            <label class="file">Open file<input type="file" id="newfile" accept=".yaml,.yml,.json"></label>
+          </div>
+          <textarea id="new" spellcheck="false" autocomplete="off" wrap="off"></textarea>
+        </div>
+      </section>
+
+      <section class="panel results" aria-label="Result" aria-live="polite">
+        <div id="status" class="status">Loading the Python engine (Pyodide)...</div>
+        <div id="out" hidden>
+          <div id="decision" class="decision"></div>
+          <div class="counts" id="counts" role="group" aria-label="Filter by severity"></div>
+          <div class="tabs" role="tablist">
+            <button role="tab" class="tab active" data-tab="list" aria-selected="true">Changes</button>
+            <button role="tab" class="tab" data-tab="md" aria-selected="false">PR comment (Markdown)</button>
+            <button role="tab" class="tab" data-tab="json" aria-selected="false">JSON</button>
+          </div>
+          <div class="tabpanel" id="tab-list"><ul id="changes" class="changes"></ul></div>
+          <div class="tabpanel" id="tab-md" hidden><button class="copy" data-copy="md-text" type="button">Copy</button><pre id="md-text" class="code"></pre></div>
+          <div class="tabpanel" id="tab-json" hidden><button class="copy" data-copy="json-text" type="button">Copy</button><pre id="json-text" class="code"></pre></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="how">
+      <h2>Use it in CI</h2>
+      <pre class="code">python -m specguard diff old.yaml new.yaml --markdown summary.md --json out.json
+# exit 0 = pass, 1 = breaking changes without a major version bump, 2 = unreadable spec</pre>
+      <p>Or add the GitHub Action, which writes the report to the job summary and comments on the pull request.
+        See the <a href="https://github.com/Harigovindbn/specguard#how-to-use-it">README</a>.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">Built by Harigovind B Nair · <a href="https://github.com/Harigovindbn/specguard">Source and accuracy numbers</a> · MIT licence · YAML parsing by <a href="https://github.com/nodeca/js-yaml">js-yaml</a> (MIT)</div>
+  </footer>
+
+  <script src="web/vendor/js-yaml.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+  <script src="web/app.js"></script>
+</body>
+</html>

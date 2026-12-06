@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "specguard"
+version = "0.1.0"
+description = "Classify OpenAPI 3.x changes as breaking, possibly breaking or safe, and fail CI on breaking changes without a major version bump."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Harigovind B Nair" }]
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=5.4"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+specguard = "specguard.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Harigovindbn/specguard"
+Demo = "https://harigovindbn.github.io/specguard/"
+
+[tool.setuptools]
+packages = ["specguard"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

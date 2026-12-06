@@ -1,0 +1,99 @@
+name: SpecGuard OpenAPI diff
+description: Classify OpenAPI 3.x changes as breaking, possibly breaking or safe, and fail on breaking changes without a major version bump.
+author: Harigovind B Nair
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  old-spec:
+    description: Path to the old (base) OpenAPI file, JSON or YAML.
+    required: true
+  new-spec:
+    description: Path to the new (head) OpenAPI file, JSON or YAML.
+    required: true
+  fail-on-breaking:
+    description: Fail the job when there are breaking changes and info.version was not bumped to a new major version.
+    default: "true"
+  comment:
+    description: On pull_request events, post the report as a PR comment (updated in place on re-runs). Needs pull-requests write permission.
+    default: "true"
+  github-token:
+    description: Token used to post the PR comment.
+    default: ${{ github.token }}
+  setup-python:
+    description: Install Python with actions/setup-python. Set to false if the job already has Python 3.10+.
+    default: "true"
+  python-version:
+    description: Python version to install when setup-python is true.
+    default: "3.12"
+
+outputs:
+  breaking:
+    description: Number of breaking changes.
+    value: ${{ steps.diff.outputs.breaking }}
+  possibly-breaking:
+    description: Number of possibly breaking changes.
+    value: ${{ steps.diff.outputs.possibly-breaking }}
+  safe:
+    description: Number of safe changes.
+    value: ${{ steps.diff.outputs.safe }}
+  should-fail:
+    description: "'true' if the version-bump rule says the build should fail."
+    value: ${{ steps.diff.outputs.should-fail }}
+  markdown-file:
+    description: Path of the Markdown report.
+    value: ${{ steps.diff.outputs.markdown-file }}
+  json-file:
+    description: Path of the JSON report.
+    value: ${{ steps.diff.outputs.json-file }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      if: inputs.setup-python == 'true'
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install SpecGuard
+      shell: bash
+      run: python -m pip install --quiet --disable-pip-version-check "$GITHUB_ACTION_PATH"
+
+    - name: Compare specs
+      id: diff
+      shell: bash
+      env:
+        OLD_SPEC: ${{ inputs.old-spec }}
+        NEW_SPEC: ${{ inputs.new-spec }}
+      run: |
+        md="$RUNNER_TEMP/specguard.md"
+        js="$RUNNER_TEMP/specguard.json"
+        set +e
+        python -m specguard diff "$OLD_SPEC" "$NEW_SPEC" --markdown "$md" --json "$js" --format text
+        code=$?
+        set -e
+        if [ "$code" -eq 2 ]; then
+          echo "::error::SpecGuard could not read the spec files"
+          exit 2
+        fi
+        cat "$md" >> "$GITHUB_STEP_SUMMARY"
+        python -c 'import json,sys; r=json.load(open(sys.argv[1])); [print(f"{k}={v}") for k,v in r["summary"].items()]; print("should-fail=" + ("true" if r["decision"]["fail"] else "false"))' "$js" >> "$GITHUB_OUTPUT"
+        echo "markdown-file=$md" >> "$GITHUB_OUTPUT"
+        echo "json-file=$js" >> "$GITHUB_OUTPUT"
+
+    - name: Comment on the pull request
+      if: inputs.comment == 'true' && (github.event_name == 'pull_request' || github.event_name == 'pull_request_target')
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        REPORT: ${{ steps.diff.outputs.markdown-file }}
+      run: python -m specguard.github_comment "$REPORT"
+
+    - name: Enforce the version-bump rule
+      if: inputs.fail-on-breaking == 'true' && steps.diff.outputs.should-fail == 'true'
+      shell: bash
+      run: |
+        echo "::error::SpecGuard found breaking API changes and info.version was not bumped to a new major version. See the job summary."
+        exit 1
