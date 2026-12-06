@@ -1,0 +1,128 @@
+openapi: 3.0.3
+info:
+  title: Orders API
+  version: 1.4.0
+  description: Create and track customer orders.
+servers:
+  - url: https://api.example.com/v1
+security:
+  - bearerAuth: []
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      summary: List orders
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, paid, shipped, delivered, cancelled]
+        - name: limit
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+      responses:
+        '200':
+          description: A page of orders
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/Order'}
+                  next_cursor: {type: string, nullable: true}
+    post:
+      operationId: createOrder
+      summary: Create an order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/OrderCreate'}
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Order'}
+        '400': {description: Validation failed}
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      summary: Get an order
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: The order
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Order'}
+        '404': {description: Not found}
+    delete:
+      operationId: cancelOrder
+      summary: Cancel an order
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '204': {description: Cancelled}
+  /products:
+    get:
+      operationId: listProducts
+      summary: Public product catalogue
+      security: []
+      responses:
+        '200':
+          description: Products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    sku: {type: string}
+                    name: {type: string}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
+  schemas:
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount: {type: number, format: double}
+        currency: {type: string, enum: [AED, USD, EUR]}
+    OrderLine:
+      type: object
+      required: [sku, quantity, price]
+      properties:
+        sku: {type: string, maxLength: 32}
+        quantity: {type: integer, minimum: 1}
+        price: {$ref: '#/components/schemas/Money'}
+    Order:
+      type: object
+      required: [id, status, items, total]
+      properties:
+        id: {type: string, format: uuid}
+        status:
+          type: string
+          enum: [pending, paid, shipped, delivered, cancelled]
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/OrderLine'}
+        total: {$ref: '#/components/schemas/Money'}
+        coupon: {type: string, description: Applied coupon code}
+        created_at: {type: string, format: date-time}
+    OrderCreate:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          minItems: 1
+          items: {$ref: '#/components/schemas/OrderLine'}
+        coupon: {type: string}
+        notes: {type: string, maxLength: 500}
