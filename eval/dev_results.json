@@ -1,0 +1,94 @@
+{
+  "pairs": 211,
+  "labelled_changes": 644,
+  "per_category": {
+    "breaking": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 242,
+      "fp": 0,
+      "fn": 0,
+      "support": 242
+    },
+    "possibly-breaking": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 115,
+      "fp": 0,
+      "fn": 0,
+      "support": 115
+    },
+    "safe": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 287,
+      "fp": 0,
+      "fn": 0,
+      "support": 287
+    }
+  },
+  "overall": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 644,
+    "fp": 0,
+    "fn": 0,
+    "support": 644
+  },
+  "rule_id": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 644,
+    "fp": 0,
+    "fn": 0,
+    "support": 644
+  },
+  "confusion_matrix": {
+    "rows_expected_cols_predicted": {
+      "breaking": {
+        "breaking": 242,
+        "possibly-breaking": 0,
+        "safe": 0,
+        "none": 0
+      },
+      "possibly-breaking": {
+        "breaking": 0,
+        "possibly-breaking": 115,
+        "safe": 0,
+        "none": 0
+      },
+      "safe": {
+        "breaking": 0,
+        "possibly-breaking": 0,
+        "safe": 287,
+        "none": 0
+      },
+      "none": {
+        "breaking": 0,
+        "possibly-breaking": 0,
+        "safe": 0,
+        "none": 0
+      }
+    }
+  },
+  "pairs_exactly_right": 211,
+  "build_decision": {
+    "accuracy": 1.0,
+    "correct": 211,
+    "false_blocks": 0,
+    "missed_breaks": 0,
+    "pairs_expected_to_fail": 71
+  },
+  "errors": [],
+  "runtime_ms": {
+    "median": 42.4,
+    "p95": 73.74,
+    "max": 91.79
+  },
+  "data_sha256": "ef41ae705ed251f27847cfb0a717d7725b0dfa07c3862b4cbce2408d58f452d0"
+}

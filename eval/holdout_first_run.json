@@ -1,0 +1,104 @@
+{
+  "pairs": 120,
+  "labelled_changes": 544,
+  "per_category": {
+    "breaking": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 207,
+      "fp": 0,
+      "fn": 0,
+      "support": 207
+    },
+    "possibly-breaking": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 109,
+      "fp": 0,
+      "fn": 0,
+      "support": 109
+    },
+    "safe": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 228,
+      "fp": 0,
+      "fn": 0,
+      "support": 228
+    }
+  },
+  "overall": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 544,
+    "fp": 0,
+    "fn": 0,
+    "support": 544
+  },
+  "rule_id": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 544,
+    "fp": 0,
+    "fn": 0,
+    "support": 544
+  },
+  "confusion_matrix": {
+    "rows_expected_cols_predicted": {
+      "breaking": {
+        "breaking": 207,
+        "possibly-breaking": 0,
+        "safe": 0,
+        "none": 0
+      },
+      "possibly-breaking": {
+        "breaking": 0,
+        "possibly-breaking": 109,
+        "safe": 0,
+        "none": 0
+      },
+      "safe": {
+        "breaking": 0,
+        "possibly-breaking": 0,
+        "safe": 228,
+        "none": 0
+      },
+      "none": {
+        "breaking": 0,
+        "possibly-breaking": 0,
+        "safe": 0,
+        "none": 0
+      }
+    }
+  },
+  "pairs_exactly_right": 120,
+  "build_decision": {
+    "accuracy": 1.0,
+    "correct": 120,
+    "false_blocks": 0,
+    "missed_breaks": 0,
+    "pairs_expected_to_fail": 44
+  },
+  "errors": [],
+  "runtime_ms": {
+    "median": 22.95,
+    "p95": 34.12,
+    "max": 42.52
+  },
+  "data_sha256": "e834aa4e0ed85ec6a29c0ff338182f8b69fb1b16cdd137e86b116d4a69fe3969",
+  "engine_sha256": {
+    "specguard/diff.py": "99758e9e3ecaccbd2b4963128e1633f405f85ea1d8760edd281603c890a2e79a",
+    "specguard/rules.py": "0a1e9e069bbcdd7e4a66342d69ed1a2a8499d14f26eea651003583ecf6284ea5",
+    "specguard/version.py": "0561db492ceeacadba69318fe1f08e438d03bf401f46fd26d4f606b222cc11e6",
+    "specguard/loader.py": "23ae39e538d4140cecdeb58e235790257dcc6d0120e661df188d802fe6102e4d",
+    "specguard/evaluate.py": "a98a5acaafa18c3f9ef71c78a0e31674ca6996cad60e46dd1110a592dab45be0",
+    "scripts/make_dev.py": "0480eac2667f68e6afd848e0ac77f3ce33f11a46e1b8ebe7eb66f4030e5b5f81",
+    "scripts/handwritten_dev.py": "ac206fe7c88373d6ce8b5e23b42344359a4a59a2e9993d7f29722b5681534321",
+    "scripts/yaml_emit.py": "83be2fde7eef5a24468ae39ee0ff97a3283f5d336edfc945c8b7293fa81456e5"
+  }
+}

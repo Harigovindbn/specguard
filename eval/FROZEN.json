@@ -1,0 +1,15 @@
+{
+  "frozen_on": "2026-12-06",
+  "note": "Engine, scoring and dev-generator files as they were when the held-out set was written. Hashes are of the file bytes with CRLF normalised to LF. tests/test_eval.py checks them.",
+  "sha256": {
+    "specguard/diff.py": "99758e9e3ecaccbd2b4963128e1633f405f85ea1d8760edd281603c890a2e79a",
+    "specguard/rules.py": "0a1e9e069bbcdd7e4a66342d69ed1a2a8499d14f26eea651003583ecf6284ea5",
+    "specguard/version.py": "0561db492ceeacadba69318fe1f08e438d03bf401f46fd26d4f606b222cc11e6",
+    "specguard/loader.py": "23ae39e538d4140cecdeb58e235790257dcc6d0120e661df188d802fe6102e4d",
+    "specguard/evaluate.py": "a98a5acaafa18c3f9ef71c78a0e31674ca6996cad60e46dd1110a592dab45be0",
+    "scripts/make_dev.py": "0480eac2667f68e6afd848e0ac77f3ce33f11a46e1b8ebe7eb66f4030e5b5f81",
+    "scripts/handwritten_dev.py": "ac206fe7c88373d6ce8b5e23b42344359a4a59a2e9993d7f29722b5681534321",
+    "scripts/yaml_emit.py": "83be2fde7eef5a24468ae39ee0ff97a3283f5d336edfc945c8b7293fa81456e5"
+  },
+  "dev_data_sha256": "ef41ae705ed251f27847cfb0a717d7725b0dfa07c3862b4cbce2408d58f452d0"
+}
