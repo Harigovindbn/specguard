@@ -1,0 +1,27 @@
+name: Action self-test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  run-action:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run SpecGuard on the example specs (report only)
+        id: sg
+        uses: ./
+        with:
+          old-spec: data/examples/orders-v1.yaml
+          new-spec: data/examples/orders-v2.yaml
+          fail-on-breaking: "false"
+          comment: "false"
+      - name: Check outputs
+        run: |
+          echo "breaking=${{ steps.sg.outputs.breaking }} should-fail=${{ steps.sg.outputs.should-fail }}"
+          test "${{ steps.sg.outputs.should-fail }}" = "true"
+          test "${{ steps.sg.outputs.breaking }}" -gt 0

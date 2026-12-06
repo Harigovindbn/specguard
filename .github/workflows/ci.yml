@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: python -m pytest -q
+      - name: Evaluate (dev and held-out)
+        run: |
+          python -m specguard eval data/dev.jsonl.gz
+          python -m specguard eval data/holdout.jsonl.gz
+      - name: CLI smoke test
+        run: |
+          python -m specguard diff data/examples/orders-v1.yaml data/examples/orders-v1.5-safe.yaml
+          python -m specguard diff data/examples/orders-v1.yaml data/examples/orders-v2-major.yaml --markdown summary.md --json out.json
+          test -s summary.md && test -s out.json
+          set +e
+          python -m specguard diff data/examples/orders-v1.yaml data/examples/orders-v2.yaml --format none
+          code=$?
+          set -e
+          test "$code" -eq 1 || { echo "expected exit code 1 for breaking changes, got $code"; exit 1; }
